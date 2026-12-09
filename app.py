@@ -30,7 +30,7 @@ from decimal import Decimal, InvalidOperation
 import urllib.request
 import json
 import os
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, redirect, render_template, request, send_from_directory, url_for
 import urllib.request
 import json
 import os
@@ -220,9 +220,15 @@ def render_whatsapp_error(template, form_data, error, status_code=400, **context
     ), status_code
 
 
+ESTATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "estate")
+
+
 @app.route("/")
 def home():
-    return redirect(url_for('livity'))
+    # Livity & The Land: the static estate page (on Vercel, served straight from the CDN by vercel.json).
+    response = send_from_directory(ESTATE_DIR, "index.html")
+    response.headers["Cache-Control"] = "public, max-age=0, must-revalidate"
+    return response
 
 
 @app.route("/experiences")
@@ -232,11 +238,11 @@ def experiences():
 
 @app.route("/estates")
 def estates():
-    return redirect(url_for('livity'))
+    return redirect(url_for('home'), code=308)
 
 @app.route("/livity")
 def livity():
-    return render_template("livity.html")
+    return redirect(url_for('home'), code=308)
 
 
 @app.route("/estate-parcels", methods=["GET", "POST"])
