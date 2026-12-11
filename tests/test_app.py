@@ -1,4 +1,6 @@
+import io
 import re
+from contextlib import redirect_stdout
 import unittest
 from datetime import date, timedelta
 from html.parser import HTMLParser
@@ -47,13 +49,22 @@ class SiteRouteTests(unittest.TestCase):
                 response.close()
 
     def test_cta_beacon_accepts_known_events_only(self):
-        with self.assertLogs(app.logger, level="INFO") as logs:
+        out = io.StringIO()
+        with redirect_stdout(out):
             response = self.client.post("/e", json={"e": "whatsapp", "k": "plan", "p": "/", "r": "https://l.instagram.com/x?u=1"})
         self.assertEqual(response.status_code, 204)
-        self.assertIn('"ref": "l.instagram.com"', logs.output[0])
-        self.assertNotIn("u=1", logs.output[0])
+        self.assertIn('"ref": "l.instagram.com"', out.getvalue())
+        self.assertNotIn("u=1", out.getvalue())
         self.assertEqual(self.client.post("/e", json={"e": "anything"}).status_code, 204)
         self.assertEqual(self.client.post("/e", data="not json").status_code, 204)
+
+    def test_robots_and_sitemap_use_production_domain(self):
+        robots = self.client.get("/robots.txt").get_data(as_text=True)
+        self.assertIn("Sitemap: https://earth-family-farms.vercel.app/sitemap.xml", robots)
+        sitemap = self.client.get("/sitemap.xml").get_data(as_text=True)
+        self.assertIn("<loc>https://earth-family-farms.vercel.app/</loc>", sitemap)
+        home = self.client.get("/").get_data(as_text=True)
+        self.assertIn('rel="canonical" href="https://earth-family-farms.vercel.app/"', home)
 
     def test_secondary_page_stylesheets_resolve(self):
         html = self.client.get("/invest").get_data(as_text=True)

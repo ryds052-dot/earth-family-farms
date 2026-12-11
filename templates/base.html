@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     {% block title %}<title>Earth Family Farms — Highland Estates, Ocho Rios</title>{% endblock %}{% block meta %}<meta name="description" content="A hundred acres above Ocho Rios at Bonham Spring, St Ann. Pre-development land, planning in progress. Private viewings on WhatsApp.">{% endblock %}
-    <link rel="canonical" href="https://earth-family-farms.onrender.com{{ request.path }}">
-    <meta property="og:type" content="website"><meta property="og:site_name" content="Earth Family Farms"><meta property="og:image" content="https://earth-family-farms.onrender.com/static/estate/media/og-ridge.jpg"><meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="{{ site_url }}{{ request.path }}">
+    <meta property="og:type" content="website"><meta property="og:site_name" content="Earth Family Farms"><meta property="og:image" content="{{ site_url }}/static/estate/media/og-ridge.jpg"><meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">

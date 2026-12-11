@@ -311,8 +311,34 @@ def invest():
         f"Intended use: {use_label}\n"
         "Acknowledged illustrative, non-binding scenario."
     )
-    app.logger.info("cta %s", json.dumps({"e": "invest_inquiry", "k": form_data["request_type"], "p": request.path, "ref": ""}))
+    log_cta("invest_inquiry", form_data["request_type"], request.path)
     return redirect(build_whatsapp_url(message), code=303)
+
+
+SITE_URL = os.environ.get("SITE_URL", "https://earth-family-farms.vercel.app").rstrip("/")
+
+
+@app.context_processor
+def inject_site_url():
+    return {"site_url": SITE_URL}
+
+
+def log_cta(event, key="", path="/", ref=""):
+    # One JSON line on stdout: readable in Vercel's runtime logs (filter "cta").
+    print("cta " + json.dumps({"e": event, "k": key, "p": path, "ref": ref}), flush=True)
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    body = f"User-agent: *\nAllow: /\nDisallow: /demo/\nDisallow: /e\nSitemap: {SITE_URL}/sitemap.xml\n"
+    return body, 200, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400"}
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    urls = "".join(f"<url><loc>{SITE_URL}{path}</loc></url>" for path in ("/", "/invest"))
+    body = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    return body, 200, {"Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=86400"}
 
 
 ANALYTICS_EVENTS = {"view", "whatsapp", "call", "invest_calc", "compare", "viewing_builder"}
@@ -329,7 +355,7 @@ def track_event():
     path = str(payload.get("p", "/"))[:80]
     ref = urllib.parse.urlsplit(str(payload.get("r", ""))[:200]).hostname or ""
     if event in ANALYTICS_EVENTS and ANALYTICS_KEY.fullmatch(key) and path.startswith("/"):
-        app.logger.info("cta %s", json.dumps({"e": event, "k": key, "p": path, "ref": ref[:80]}))
+        log_cta(event, key, path, ref[:80])
     return "", 204
 
 

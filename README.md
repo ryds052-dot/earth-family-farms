@@ -85,3 +85,18 @@ Run the test suite with:
 ```powershell
 python -m unittest discover -s tests
 ```
+
+## Production domain and analytics
+
+The site is deployed on Vercel at `https://earth-family-farms.vercel.app`.
+To move to a custom domain, set the `SITE_URL` environment variable in Vercel
+(used by `/robots.txt`, `/sitemap.xml` and the canonical/share tags on Flask
+pages) and replace `https://earth-family-farms.vercel.app` in
+`static/estate/index.html` (canonical, `og:url`, `og:image`), which is served
+straight from Vercel's CDN.
+
+CTA analytics are cookie-free: the pages send one beacon per action to
+`POST /e`, which prints a single `cta {...}` JSON line (event, CTA key, page
+path, referrer host; no IP or visitor ID). Read them in Vercel → Project →
+Logs, filtered by `cta`. Events: `view`, `whatsapp` (key = which button),
+`call`, `invest_calc`, `viewing_builder`, `compare`, `invest_inquiry`.
