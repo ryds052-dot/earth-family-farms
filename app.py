@@ -157,7 +157,18 @@ INVESTOR_REQUEST_TYPES = {
     "parcel": "Parcel Reservation Discussion",
 }
 
-app = Flask(__name__)
+class EstateFlask(Flask):
+    """Long-cache heavy estate media and fonts (they change name or rarely change);
+    keep a short cache on scripts and styles so deploys show up quickly."""
+
+    def get_send_file_max_age(self, filename):
+        name = (filename or "").replace("\\", "/")
+        if "estate/media/" in name or "estate/fonts/" in name:
+            return 604800
+        return 3600
+
+
+app = EstateFlask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 app.logger.setLevel(logging.INFO)
 
@@ -300,7 +311,26 @@ def invest():
         f"Intended use: {use_label}\n"
         "Acknowledged illustrative, non-binding scenario."
     )
+    app.logger.info("cta %s", json.dumps({"e": "invest_inquiry", "k": form_data["request_type"], "p": request.path, "ref": ""}))
     return redirect(build_whatsapp_url(message), code=303)
+
+
+ANALYTICS_EVENTS = {"view", "whatsapp", "call", "invest_calc", "compare", "viewing_builder"}
+ANALYTICS_KEY = re.compile(r"^[a-z0-9_-]{0,24}$")
+
+
+@app.route("/e", methods=["POST"])
+def track_event():
+    """Cookie-free CTA counter. Logs the event name, a short key, the page path
+    and the referrer's host only: no IP address, user agent or identifier is kept."""
+    payload = request.get_json(silent=True, force=True) or {}
+    event = str(payload.get("e", ""))[:24]
+    key = str(payload.get("k", ""))[:24]
+    path = str(payload.get("p", "/"))[:80]
+    ref = urllib.parse.urlsplit(str(payload.get("r", ""))[:200]).hostname or ""
+    if event in ANALYTICS_EVENTS and ANALYTICS_KEY.fullmatch(key) and path.startswith("/"):
+        app.logger.info("cta %s", json.dumps({"e": event, "k": key, "p": path, "ref": ref[:80]}))
+    return "", 204
 
 
 # Retired pages (templates removed in "strip to three pages"). Old links from

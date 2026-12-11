@@ -46,6 +46,22 @@ class SiteRouteTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 response.close()
 
+    def test_cta_beacon_accepts_known_events_only(self):
+        with self.assertLogs(app.logger, level="INFO") as logs:
+            response = self.client.post("/e", json={"e": "whatsapp", "k": "plan", "p": "/", "r": "https://l.instagram.com/x?u=1"})
+        self.assertEqual(response.status_code, 204)
+        self.assertIn('"ref": "l.instagram.com"', logs.output[0])
+        self.assertNotIn("u=1", logs.output[0])
+        self.assertEqual(self.client.post("/e", json={"e": "anything"}).status_code, 204)
+        self.assertEqual(self.client.post("/e", data="not json").status_code, 204)
+
+    def test_secondary_page_stylesheets_resolve(self):
+        html = self.client.get("/invest").get_data(as_text=True)
+        for href in re.findall(r'href="(/static/css/[^"]+)"', html):
+            with self.subTest(href=href):
+                self.assertNotIn("%3F", href)
+                self.assertEqual(self.client.get(href.split("?")[0]).status_code, 200)
+
     def test_investor_scenario_is_labeled_and_dynamically_configured(self):
         response = self.client.get("/invest")
         self.assertIn(b"Illustrative scenario only", response.data)
