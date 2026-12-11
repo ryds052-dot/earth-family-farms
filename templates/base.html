@@ -3,15 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    {% block title %}<title>Earth Family Farms — Highland Estates, Ocho Rios</title>{% endblock %}{% block meta %}<meta name="description" content="100-acre eco-sanctuary in Ocho Rios: guided farm tours, the Queen Cabin, and pre-development highland sanctuary above Ocho Rios.">{% endblock %}
+    {% block title %}<title>Earth Family Farms — Highland Estates, Ocho Rios</title>{% endblock %}{% block meta %}<meta name="description" content="A hundred acres above Ocho Rios at Bonham Spring, St Ann. Pre-development land, planning in progress. Private viewings on WhatsApp.">{% endblock %}
+    <link rel="canonical" href="{{ site_url }}{{ request.path }}">
+    <meta property="og:type" content="website"><meta property="og:site_name" content="Earth Family Farms"><meta property="og:image" content="{{ site_url }}/static/estate/media/og-ridge.jpg"><meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css' + "?v=4") }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css', v=4) }}">
     <script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css' + "?v=4") }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css' + "?v=4") }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/mobile.css', v=4) }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css', v=4) }}">
 </head>
 <body class="bg-stone-950 text-stone-100 antialiased selection:bg-emerald-500 selection:text-stone-950">
 
@@ -190,5 +192,11 @@
   els.forEach(function(e){io.observe(e);});
 })();
 </script>
+<script>(function(){var d=document,w=window,sent={};if(navigator.doNotTrack==="1"||w.doNotTrack==="1"||navigator.globalPrivacyControl)return;
+function t(e,k,once){var id=e+":"+(k||"");if(once&&sent[id])return;sent[id]=1;var b=JSON.stringify({e:e,k:k||"",p:location.pathname,r:d.referrer});try{navigator.sendBeacon?navigator.sendBeacon("/e",new Blob([b],{type:"application/json"})):fetch("/e",{method:"POST",body:b,keepalive:true,headers:{"Content-Type":"application/json"}})}catch(_){}}
+w.EFFtrack=t;t("view","",1);
+d.addEventListener("click",function(ev){var a=ev.target.closest&&ev.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"";if(/^https:\/\/wa\.me\//.test(h))t("whatsapp",(a.dataset.wa||"link").replace(/[^a-z0-9_-]/g,"").slice(0,24));else if(/^tel:/.test(h))t("call","tel")},true);
+d.addEventListener("input",function(ev){var el=ev.target;if(!el.closest)return;if(el.closest("#invest"))t("invest_calc","used",1);else if(el.closest("#viewings"))t("viewing_builder","used",1);else if(el.closest("[data-ew-cmp]"))t("compare","drag",1)},true);
+d.addEventListener("pointerdown",function(ev){if(ev.target.closest&&ev.target.closest("[data-ew-cmp]"))t("compare","drag",1);else if(ev.target.closest&&ev.target.closest("#viewings button"))t("viewing_builder","used",1)},true)})();</script>
 </body>
 </html>

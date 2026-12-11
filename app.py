@@ -95,7 +95,7 @@ GUEST_OPTIONS = {"2 Adults", "4-6 Guests", "7+ Guests"}
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PHONE_PATTERN = re.compile(r"^[0-9+(). \-]{7,25}$")
 CONCIERGE_WHATSAPP = "18765206119"
-LAND_PRICE_PER_ACRE_USD = 25000
+LAND_PRICE_PER_ACRE_USD = 100000
 ANNUAL_LAND_APPRECIATION_PERCENT = 5
 INVESTMENT_USES = {
     "eco-villa": {
@@ -157,7 +157,18 @@ INVESTOR_REQUEST_TYPES = {
     "parcel": "Parcel Reservation Discussion",
 }
 
-app = Flask(__name__)
+class EstateFlask(Flask):
+    """Long-cache heavy estate media and fonts (they change name or rarely change);
+    keep a short cache on scripts and styles so deploys show up quickly."""
+
+    def get_send_file_max_age(self, filename):
+        name = (filename or "").replace("\\", "/")
+        if "estate/media/" in name or "estate/fonts/" in name:
+            return 604800
+        return 3600
+
+
+app = EstateFlask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
 app.logger.setLevel(logging.INFO)
 
@@ -231,11 +242,6 @@ def home():
     return response
 
 
-@app.route("/experiences")
-def experiences():
-    return render_template("experiences.html")
-
-
 @app.route("/estates")
 def estates():
     return redirect(url_for('home'), code=308)
@@ -305,209 +311,76 @@ def invest():
         f"Intended use: {use_label}\n"
         "Acknowledged illustrative, non-binding scenario."
     )
+    log_cta("invest_inquiry", form_data["request_type"], request.path)
     return redirect(build_whatsapp_url(message), code=303)
 
 
-@app.route("/harvest", methods=["GET", "POST"])
-@app.route("/wholesale", methods=["GET", "POST"])
-def harvest():
-    form_data = {
-        "company": "",
-        "contact_name": "",
-        "email": "",
-        "phone": "",
-        "buyer_type": "",
-        "crops": [],
-        "quantities": {},
-        "delivery_window": "",
-        "notes": "",
-    }
-    if request.method == "GET":
-        return render_template(
-            "harvest.html",
-            form_data=form_data,
-            crops=HARVEST_CROPS,
-            buyer_types=BUYER_TYPES,
-        )
-
-    form_data.update({
-        "company": request.form.get("company", "").strip(),
-        "contact_name": request.form.get("contact_name", "").strip(),
-        "email": request.form.get("email", "").strip(),
-        "phone": request.form.get("phone", "").strip(),
-        "buyer_type": request.form.get("buyer_type", "").strip(),
-        "crops": list(dict.fromkeys(request.form.getlist("crops"))),
-        "delivery_window": request.form.get("delivery_window", "").strip(),
-        "notes": request.form.get("notes", "").strip(),
-        "quantities": {},
-    })
-    errors = validate_contact(
-        form_data["contact_name"], form_data["email"], form_data["phone"]
-    )
-    if (
-        not form_data["company"]
-        or len(form_data["company"]) > 120
-        or any(ord(character) < 32 for character in form_data["company"])
-    ):
-        errors.append("Enter an organization name (up to 120 characters).")
-    if form_data["buyer_type"] not in BUYER_TYPES:
-        errors.append("Select your buyer type.")
-    if not form_data["crops"] or any(
-        crop not in HARVEST_CROPS for crop in form_data["crops"]
-    ):
-        errors.append("Select at least one listed crop.")
-    if form_data["delivery_window"] not in {"0-30", "31-90", "flexible"}:
-        errors.append("Select a preferred delivery window.")
-    if len(form_data["notes"]) > 2000:
-        errors.append("Keep additional notes to 2,000 characters or fewer.")
-
-    quantity_values = {}
-    for crop in form_data["crops"]:
-        raw_quantity = request.form.get(f"quantity_{crop}", "").strip()
-        form_data["quantities"][crop] = raw_quantity
-        if not re.fullmatch(r"[0-9]{1,6}(?:\.[0-9])?", raw_quantity):
-            quantity = Decimal(0)
-        else:
-            try:
-                quantity = Decimal(raw_quantity)
-            except InvalidOperation:
-                quantity = Decimal(0)
-        if not quantity.is_finite() or quantity <= 0 or quantity > 100000:
-            errors.append(f"Enter a valid bulk quantity for {HARVEST_CROPS.get(crop, {}).get('name', 'each selected crop')}.")
-        else:
-            quantity_values[crop] = quantity.normalize()
-
-    if errors:
-        return render_whatsapp_error(
-            "harvest.html",
-            form_data,
-            " ".join(errors),
-            crops=HARVEST_CROPS,
-            buyer_types=BUYER_TYPES,
-        )
-
-    order_lines = [
-        f"- {HARVEST_CROPS[crop]['name']}: {format(quantity_values[crop], 'f')} {HARVEST_CROPS[crop]['unit']}"
-        for crop in form_data["crops"]
-    ]
-    delivery_label = {
-        "0-30": "Within 30 days",
-        "31-90": "31-90 days",
-        "flexible": "Flexible",
-    }[form_data["delivery_window"]]
-    message = (
-        "Earth Family Farms - wholesale harvest inquiry\n"
-        f"Organization: {' '.join(form_data['company'].split())}\n"
-        f"Buyer type: {BUYER_TYPES[form_data['buyer_type']]}\n"
-        f"Contact: {form_data['contact_name']}\n"
-        f"Email: {form_data['email']}\n"
-        f"Phone / WhatsApp: {form_data['phone']}\n"
-        f"Requested products:\n{chr(10).join(order_lines)}\n"
-        f"Preferred delivery: {delivery_label}\n"
-        f"Notes: {' '.join(form_data['notes'].split()) or 'None'}\n"
-        "Quantities are inquiry requests and subject to availability."
-    )
-    return redirect(build_whatsapp_url(message), code=303)
+SITE_URL = os.environ.get("SITE_URL", "https://earth-family-farms.vercel.app").rstrip("/")
 
 
-@app.route("/vitals")
-def vitals():
-    return render_template("vitals.html", vitals=get_vitals_demo())
+@app.context_processor
+def inject_site_url():
+    return {"site_url": SITE_URL}
 
 
-@app.route("/stays", methods=["GET", "POST"])
-def stays():
-    if request.method == "GET":
-        return render_template(
-            "stays.html", form_data={}, today=date.today().isoformat()
-        )
+def log_cta(event, key="", path="/", ref=""):
+    # One JSON line on stdout: readable in Vercel's runtime logs (filter "cta").
+    print("cta " + json.dumps({"e": event, "k": key, "p": path, "ref": ref}), flush=True)
 
-    form_data = {
-        "name": request.form.get("name", "").strip(),
-        "email": request.form.get("email", "").strip(),
-        "phone": request.form.get("phone", "").strip(),
-        "package": request.form.get("package", "").strip(),
-        "date": request.form.get("date", "").strip(),
-        "notes": request.form.get("notes", "").strip(),
-    }
-    errors = []
 
-    if (
-        not form_data["name"]
-        or len(form_data["name"]) > 100
-        or any(ord(character) < 32 for character in form_data["name"])
-    ):
-        errors.append("Enter your name (up to 100 characters).")
-    if len(form_data["email"]) > 254 or not EMAIL_PATTERN.fullmatch(form_data["email"]):
-        errors.append("Enter a valid email address.")
-    if (
-        not PHONE_PATTERN.fullmatch(form_data["phone"])
-        or not any(character.isdigit() for character in form_data["phone"])
-    ):
-        errors.append("Enter a valid phone or WhatsApp number.")
-    if form_data["package"] not in BOOKING_PACKAGES:
-        errors.append("Select an available stay or experience.")
-    if len(form_data["notes"]) > 2000:
-        errors.append("Keep your message to 2,000 characters or fewer.")
+@app.route("/robots.txt")
+def robots_txt():
+    body = f"User-agent: *\nAllow: /\nDisallow: /demo/\nDisallow: /e\nSitemap: {SITE_URL}/sitemap.xml\n"
+    return body, 200, {"Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400"}
 
-    preferred_date = parse_booking_date(form_data["date"])
-    if form_data["date"] and (preferred_date is None or preferred_date < date.today()):
-        errors.append("Choose a valid preferred date that is not in the past.")
 
-    if errors:
-        return render_template(
-            "stays.html",
-            form_data=form_data,
-            today=date.today().isoformat(),
-            error=" ".join(errors),
-        ), 400
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    urls = "".join(f"<url><loc>{SITE_URL}{path}</loc></url>" for path in ("/", "/invest"))
+    body = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    return body, 200, {"Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=86400"}
 
-    if not resend.api_key or not BOOKING_EMAIL:
-        app.logger.error(
-            "Booking email could not be sent: RESEND_API_KEY and BOOKING_EMAIL must be configured."
-        )
-        return render_template(
-            "stays.html",
-            form_data=form_data,
-            today=date.today().isoformat(),
-            error="Booking requests are temporarily unavailable. Please contact us on WhatsApp.",
-        ), 503
 
-    guest_name = html.escape(form_data["name"])
-    guest_email = html.escape(form_data["email"])
-    guest_phone = html.escape(form_data["phone"])
-    package = html.escape(form_data["package"])
-    preferred_date_text = html.escape(form_data["date"] or "Not specified")
-    notes = html.escape(form_data["notes"] or "None")
-    params = {
-        "from": f"Earth Family Farms <{RESEND_FROM_EMAIL}>",
-        "to": [BOOKING_EMAIL],
-        "reply_to": form_data["email"],
-        "subject": f"New Stay Inquiry from {form_data['name']}",
-        "html": f"""
-            <h2>New Booking Inquiry - Earth Family Farms</h2>
-            <p><strong>Name:</strong> {guest_name}</p>
-            <p><strong>Email:</strong> {guest_email}</p>
-            <p><strong>Phone / WhatsApp:</strong> {guest_phone}</p>
-            <p><strong>Selection:</strong> {package}</p>
-            <p><strong>Preferred date:</strong> {preferred_date_text}</p>
-            <p><strong>Message / group size:</strong><br>{notes}</p>
-        """,
-    }
+ANALYTICS_EVENTS = {"view", "whatsapp", "call", "invest_calc", "compare", "viewing_builder"}
+ANALYTICS_KEY = re.compile(r"^[a-z0-9_-]{0,24}$")
 
-    try:
-        resend.Emails.send(params)
-    except (ResendError, RuntimeError):
-        app.logger.exception("Resend dispatch failed for a stay inquiry.")
-        return render_template(
-            "stays.html",
-            form_data=form_data,
-            today=date.today().isoformat(),
-            error="We could not send your request just now. Please try again or contact us on WhatsApp.",
-        ), 503
 
-    return render_template(
-        "stays.html", form_data={}, today=date.today().isoformat(), success=True
+@app.route("/e", methods=["POST"])
+def track_event():
+    """Cookie-free CTA counter. Logs the event name, a short key, the page path
+    and the referrer's host only: no IP address, user agent or identifier is kept."""
+    payload = request.get_json(silent=True, force=True) or {}
+    event = str(payload.get("e", ""))[:24]
+    key = str(payload.get("k", ""))[:24]
+    path = str(payload.get("p", "/"))[:80]
+    ref = urllib.parse.urlsplit(str(payload.get("r", ""))[:200]).hostname or ""
+    if event in ANALYTICS_EVENTS and ANALYTICS_KEY.fullmatch(key) and path.startswith("/"):
+        log_cta(event, key, path, ref[:80])
+    return "", 204
+
+
+# Retired pages (templates removed in "strip to three pages"). Old links from
+# posts, listings and QR codes land on the matching homepage chapter instead of a 500.
+RETIRED_ROUTES = {
+    "/experiences": "/#walk",
+    "/stays": "/#viewings",
+    "/harvest": "/#land",
+    "/wholesale": "/#land",
+    "/vitals": "/#land",
+}
+
+
+def _retired_redirect():
+    return redirect(RETIRED_ROUTES[request.path.rstrip("/") or "/"], code=301)
+
+
+for _retired_path in RETIRED_ROUTES:
+    app.add_url_rule(
+        _retired_path,
+        endpoint=f"retired{_retired_path.replace('/', '_')}",
+        view_func=_retired_redirect,
+        methods=["GET", "POST"],
+        strict_slashes=False,
     )
 
 
