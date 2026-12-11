@@ -53,8 +53,8 @@
                     <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
                         <article class="portal-metric rounded-lg p-4">
                             <p class="text-[10px] uppercase tracking-widest text-stone-400">Illustrative land basis</p>
-                            <p id="land-basis" class="mt-3 text-xl font-semibold text-white">$25,000</p>
-                            <p class="mt-1 text-[10px] text-stone-500">$25,000 / acre assumption</p>
+                            <p id="land-basis" class="mt-3 text-xl font-semibold text-white">${{ "{:,}".format(land_price_per_acre * (form_data.acres|int if form_data.acres|string|int else 1)) }}</p>
+                            <p class="mt-1 text-[10px] text-stone-500">${{ "{:,}".format(land_price_per_acre) }} / acre assumption</p>
                         </article>
                         <article class="portal-metric rounded-lg p-4">
                             <p class="text-[10px] uppercase tracking-widest text-stone-400">Year 5 land scenario</p>

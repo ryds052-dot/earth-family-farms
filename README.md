@@ -64,7 +64,7 @@ instead.
 ## Investor and harvest inquiry portals
 
 - `/invest` and `/estate-parcels` provide the interactive parcel scenario and
-  a consent-gated offering-memorandum / parcel-interest inquiry. The $25,000
+  a consent-gated offering-memorandum / parcel-interest inquiry. The $100,000
   per-acre assumption, 5% annual appreciation assumption, and use-specific
   gross yields are illustrative only; they are not approved pricing,
   appraisals, or promised returns.
