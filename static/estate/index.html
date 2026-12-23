@@ -357,6 +357,27 @@
       <a class="ew-btn ew-btn-glow ew-plot-ask" role="link" aria-disabled="true" target="_blank" rel="noopener" data-wa="place"><svg class="ew-wa-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.1 8.2c.3-.4.7-.4.9 0l.8 1.6c.1.3 0 .6-.2.8l-.5.5c.6 1.2 1.6 2.2 2.8 2.8l.5-.5c.2-.2.5-.3.8-.2l1.6.8c.4.2.4.6 0 .9-.6.6-1.5.9-2.3.6a8.4 8.4 0 0 1-5-5c-.3-.8 0-1.7.6-2.3Z" fill="currentColor"/></svg><span class="ew-btn-label">Pick a place first</span></a>
       <button type="button" class="ew-plot-share ew-post" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span data-share-label>Share this place</span></button>
     </aside>
+    <div class="ew-sun" data-sun role="group" aria-label="Light on the ridge" hidden>
+      <h3 class="ew-display ew-sun-title">Light on the ridge</h3>
+    <div class="ew-sun-now">
+        <p class="ew-post" data-sun-out="date"></p>
+        <p class="ew-display ew-sun-clock" data-sun-out="clock"></p>
+        <p class="ew-sun-where" data-sun-out="where"></p>
+      </div>
+      <div class="ew-sun-controls">
+        <label for="ew-sun-time">Time of day</label>
+        <input id="ew-sun-time" class="ew-range ew-range-light" type="range" step="5" data-sun-time>
+        <label for="ew-sun-month">Month</label>
+        <input id="ew-sun-month" class="ew-range ew-range-light" type="range" min="0" max="11" step="1" data-sun-month>
+        <button type="button" class="ew-chip" data-sun-play aria-pressed="false"><b data-sun-play-label>Play the day</b></button>
+      </div>
+      <dl class="ew-sun-facts">
+        <div><dt>Sunrise</dt><dd class="ew-count" data-sun-out="rise"></dd></div>
+        <div><dt>Sunset</dt><dd class="ew-count" data-sun-out="set"></dd></div>
+        <div><dt>Daylight</dt><dd class="ew-count" data-sun-out="length"></dd></div>
+      </dl>
+      <p class="ew-sun-note">Sun direction and times are calculated for Ocho Rios. Hills and trees are not included, and shadows are indicative.</p>
+    </div>
   </div>
 </section>
 
@@ -544,8 +565,8 @@
 </footer>
 
 <noscript><style>[data-reveal] > *, [data-reveal] .ew-line > span, [data-reveal] { opacity: 1 !important; transform: none !important; clip-path: none !important; } .ew-threshold { height: auto !important; }</style></noscript>
-<link rel="stylesheet" href="/static/estate/ew.css?v=7">
-<script>(function(){var r=document,a=window,p=r.documentElement,s=a.matchMedia("(prefers-reduced-motion: reduce)").matches,u=navigator.connection||{},h=!!u.saveData||/(^|-)2g$/.test(u.effectiveType||""),i=r.getElementById("poster"),E=r.getElementById("hero-media"),m=!1;function l(e,n){var t=r.createElement("script");t.src=e,t.async=!0,n&&(t.onload=n),r.body.appendChild(t)}function o(){m||(m=!0,l("/static/estate/ew.js?v=6",function(){s||l("/static/estate/lenis.min.js?v=5",function(){a.EW&&a.EW.lenis&&a.EW.lenis()})}))}function b(){var e=i.getAttribute("data-sharp");if(e){var n=new Image;n.src=e;var t=function(){i.src=e,i.removeAttribute("data-sharp")};n.decode?n.decode().then(t,function(){}):n.onload=t}}function y(){if(s||h)return o();var e=r.createElement("video");e.muted=!0,e.defaultMuted=!0,e.loop=!0,e.playsInline=!0,e.setAttribute("muted",""),e.setAttribute("playsinline",""),e.setAttribute("loop",""),e.setAttribute("preload","none"),e.setAttribute("aria-hidden","true"),e.tabIndex=-1,e.disablePictureInPicture=!0;var n=(a.innerWidth||0)*(a.devicePixelRatio||1)>1400&&(a.innerWidth||0)>760,t=n?"1080":"720";[["/static/estate/media/estate-hero-"+t+".webm",'video/webm; codecs="av01.0.'+(n?"08":"05")+'M.08"'],["/static/estate/media/estate-hero-"+t+".mp4",'video/mp4; codecs="avc1.640028"']].forEach(function(v){var c=r.createElement("source");c.src=v[0],c.type=v[1],e.appendChild(c)}),e.addEventListener("playing",function(){e.className="on"},{once:!0}),e.addEventListener("loadstart",o,{once:!0}),setTimeout(o,1500),E.appendChild(e),a.EWvideo=e;var d=e.play();d&&d.catch&&d.catch(function(){})}function g(){var e=new Promise(function(t){setTimeout(t,4e3)}),n=r.fonts?Promise.all(["700 1em 'National Park'","1em Spectral","1em 'Reddit Mono'"].map(function(t){return r.fonts.load(t).catch(function(){})})):Promise.resolve();return Promise.race([n,e])}function f(){p.classList.add("f"),g().then(function(){b(),y()})}r.readyState==="complete"?f():a.addEventListener("load",f,{once:!0})})();</script>
+<link rel="stylesheet" href="/static/estate/ew.css?v=8">
+<script>(function(){var r=document,a=window,p=r.documentElement,s=a.matchMedia("(prefers-reduced-motion: reduce)").matches,u=navigator.connection||{},h=!!u.saveData||/(^|-)2g$/.test(u.effectiveType||""),i=r.getElementById("poster"),E=r.getElementById("hero-media"),m=!1;function l(e,n){var t=r.createElement("script");t.src=e,t.async=!0,n&&(t.onload=n),r.body.appendChild(t)}function o(){m||(m=!0,l("/static/estate/ew.js?v=6",function(){l("/static/estate/sun.js?v=1"),s||l("/static/estate/lenis.min.js?v=5",function(){a.EW&&a.EW.lenis&&a.EW.lenis()})}))}function b(){var e=i.getAttribute("data-sharp");if(e){var n=new Image;n.src=e;var t=function(){i.src=e,i.removeAttribute("data-sharp")};n.decode?n.decode().then(t,function(){}):n.onload=t}}function y(){if(s||h)return o();var e=r.createElement("video");e.muted=!0,e.defaultMuted=!0,e.loop=!0,e.playsInline=!0,e.setAttribute("muted",""),e.setAttribute("playsinline",""),e.setAttribute("loop",""),e.setAttribute("preload","none"),e.setAttribute("aria-hidden","true"),e.tabIndex=-1,e.disablePictureInPicture=!0;var n=(a.innerWidth||0)*(a.devicePixelRatio||1)>1400&&(a.innerWidth||0)>760,t=n?"1080":"720";[["/static/estate/media/estate-hero-"+t+".webm",'video/webm; codecs="av01.0.'+(n?"08":"05")+'M.08"'],["/static/estate/media/estate-hero-"+t+".mp4",'video/mp4; codecs="avc1.640028"']].forEach(function(v){var c=r.createElement("source");c.src=v[0],c.type=v[1],e.appendChild(c)}),e.addEventListener("playing",function(){e.className="on"},{once:!0}),e.addEventListener("loadstart",o,{once:!0}),setTimeout(o,1500),E.appendChild(e),a.EWvideo=e;var d=e.play();d&&d.catch&&d.catch(function(){})}function g(){var e=new Promise(function(t){setTimeout(t,4e3)}),n=r.fonts?Promise.all(["700 1em 'National Park'","1em Spectral","1em 'Reddit Mono'"].map(function(t){return r.fonts.load(t).catch(function(){})})):Promise.resolve();return Promise.race([n,e])}function f(){p.classList.add("f"),g().then(function(){b(),y()})}r.readyState==="complete"?f():a.addEventListener("load",f,{once:!0})})();</script>
 
 
 
