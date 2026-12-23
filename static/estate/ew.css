@@ -11,3 +11,75 @@
   background: radial-gradient(260px circle at var(--lx, 50%) var(--ly, 50%), rgba(240,166,74,.22), rgba(240,166,74,.07) 40%, transparent 70%); }
 .ew-plan-board[data-lamp]::after { opacity: 1; }
 .ew-plot-card[data-status="none"] .ew-plot-card-id { opacity: .22; }
+
+/* ---------- scale layer ----------
+   One section rhythm, a 13px floor for labels, sentence-case controls.
+   index.html has <style> blocks after this file, hence the .ew-body prefix.
+   The critical half (header, hero, base type) lives in the last <style> of index.html. */
+.ew-body .ew-walk { padding-top: var(--ew-sec); padding-bottom: calc(var(--ew-sec) * .7); }
+.ew-post.ew-section-post { color: inherit; }
+
+/* The marker sits on the trail line. The head animates with a transform, which made it the
+   marker's containing block and dropped the marker on top of the minutes. */
+.ew-waypost-head { position: relative; }
+.ew-waypost-blaze { left: -38px; }
+.ew-waypost-metres { font-size: 1rem; letter-spacing: 0; }
+.ew-waypost-meta, .ew-waypost-detail { color: #e4e7e1d9; }
+
+.ew-body :is(.ew-trail-of, .ew-cmp-tag, .ew-farm figcaption, .ew-farm-crops .ew-post, .ew-select-season,
+.ew-rail-label, .ew-plot-share, .ew-wa-bar i, .ew-ruler-ticks span) { font-size: .8125rem; letter-spacing: .02em; }
+.ew-body .ew-cmp-pin b { font-size: .8125rem; letter-spacing: 0; text-transform: none; }
+.ew-body .ew-chip { font-size: .9375rem; letter-spacing: 0; text-transform: none; }
+.ew-body .ew-bar span, .ew-use i { font-size: .8125rem; letter-spacing: 0; }
+.ew-body .ew-wa-out:after { font-size: .75rem; letter-spacing: .02em; color: #191b18b8; }
+.ew-body .ew-wa-float { font-size: 1rem; letter-spacing: 0; text-transform: none; }
+.ew-body .ew-day-note { font-size: 1.0625rem; color: rgba(244,245,241,.86); }
+.ew-body .ew-day-frame figcaption { opacity: .7; }
+.ew-item-name { font-size: clamp(1.3rem, 2vw, 1.7rem); }
+.ew-quote-line:not(.ew-quote-total) dd { font-size: 1rem; }
+.ew-quote-total dt { letter-spacing: 0; text-transform: none; font-size: 1.0625rem; }
+.ew-body .ew-farm-crops .ew-display { font-size: clamp(1.2rem, 1.7vw, 1.45rem); }
+@media (min-width: 960px) {
+  :is(.ew-walk-head, .ew-logbook-head, .ew-stay-head) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+@media (max-width: 640px) { .ew-body .ew-cmp-facts dt { min-height: 0; letter-spacing: 0; } }
+
+.ew-body .ew-cmp-head { max-width: 70rem; }
+@media (max-width: 479px) { .ew-body .ew-wa-bar i { font-size: .75rem; letter-spacing: 0; } }
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  /* Clear the fixed header, which used to cover the section label while pinned. */
+  .ew-body .ew-day.is-pinned .ew-day-pin { padding-top: 92px; }
+  .ew-body .ew-day.is-pinned .ew-day-img { height: clamp(200px, calc(100svh - 480px), 560px); }
+}
+
+/* ---------- light on the drawing (sun.js) ---------- */
+.ew-sun-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ew-sun-disc { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; box-shadow: 0 0 0 6px rgba(240,166,74,.22), 0 0 44px 12px rgba(240,166,74,.45); pointer-events: none; transition: opacity .3s; }
+.ew-sun { padding: clamp(20px, 2.4vw, 32px); border-radius: 14px; background: #18241f; display: grid; gap: 20px; }
+.ew-sun-title { font-size: 1.5rem; }
+.ew-sun[hidden] { display: none; }
+.ew-sun-clock { margin: 8px 0 10px; font-size: clamp(2.6rem, 4.6vw, 4rem); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ew-sun-where { color: var(--color-pine); }
+.ew-sun-controls { display: grid; gap: 4px; align-content: start; }
+.ew-sun-controls label { font: 500 1rem/1.3 var(--font-sign); }
+.ew-sun-controls input { margin-bottom: 10px; height: 36px; }
+.ew-sun-controls .ew-chip { justify-self: start; min-height: 44px; padding-inline: 18px; }
+.ew-sun-controls .ew-chip b { font-weight: 600; }
+.ew-range-light::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--color-glow) var(--p, 50%), rgba(228,231,225,.28) var(--p, 50%)); }
+.ew-range-light::-moz-range-track { background: rgba(228,231,225,.28); }
+.ew-range-light::-moz-range-progress { background: var(--color-glow); }
+.ew-range-light::-webkit-slider-thumb { box-shadow: 0 0 0 4px #18241f, 0 0 0 5px var(--color-mist); }
+.ew-range-light::-moz-range-thumb { box-shadow: 0 0 0 4px #18241f, 0 0 0 5px var(--color-mist); }
+.ew-range-light:focus-visible { outline-color: var(--color-mist); }
+.ew-sun-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-top: 18px; border-top: 1px solid rgba(228,231,225,.18); }
+.ew-sun-facts dt { font-size: 1rem; color: #e4e7e1c7; }
+.ew-sun-facts dd { font-size: clamp(1.15rem, 1.8vw, 1.5rem); white-space: nowrap; }
+.ew-sun-note { font-size: .9375rem; line-height: 1.5; color: #e4e7e1b8; }
+.ew-body .ew-plan-n { color: #e4e7e1d9; }
+@media (max-width: 899px) { .ew-sun { order: 1; } .ew-body .ew-plot-card { order: 2; position: static; } }
+@media (min-width: 900px) {
+  /* board on the left; the place card and the light controls share the right column, so both stay in view */
+  .ew-body .ew-drawing-grid { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: auto 1fr; row-gap: 24px; }
+  .ew-body .ew-plan { grid-row: 1 / 3; position: sticky; top: 100px; }
+  .ew-body .ew-plot-card { position: static; }
+}
