@@ -11,3 +11,43 @@
   background: radial-gradient(260px circle at var(--lx, 50%) var(--ly, 50%), rgba(240,166,74,.22), rgba(240,166,74,.07) 40%, transparent 70%); }
 .ew-plan-board[data-lamp]::after { opacity: 1; }
 .ew-plot-card[data-status="none"] .ew-plot-card-id { opacity: .22; }
+
+/* ---------- scale layer ----------
+   One section rhythm, a 13px floor for labels, sentence-case controls.
+   index.html has <style> blocks after this file, hence the .ew-body prefix.
+   The critical half (header, hero, base type) lives in the last <style> of index.html. */
+.ew-body .ew-walk { padding-top: var(--ew-sec); padding-bottom: calc(var(--ew-sec) * .7); }
+.ew-post.ew-section-post { color: inherit; }
+
+/* The marker sits on the trail line. The head animates with a transform, which made it the
+   marker's containing block and dropped the marker on top of the minutes. */
+.ew-waypost-head { position: relative; }
+.ew-waypost-blaze { left: -38px; }
+.ew-waypost-metres { font-size: 1rem; letter-spacing: 0; }
+.ew-waypost-meta, .ew-waypost-detail { color: #e4e7e1d9; }
+
+.ew-body :is(.ew-trail-of, .ew-cmp-tag, .ew-farm figcaption, .ew-farm-crops .ew-post, .ew-select-season,
+.ew-rail-label, .ew-plot-share, .ew-wa-bar i, .ew-ruler-ticks span) { font-size: .8125rem; letter-spacing: .02em; }
+.ew-body .ew-cmp-pin b { font-size: .8125rem; letter-spacing: 0; text-transform: none; }
+.ew-body .ew-chip { font-size: .9375rem; letter-spacing: 0; text-transform: none; }
+.ew-body .ew-bar span, .ew-use i { font-size: .8125rem; letter-spacing: 0; }
+.ew-body .ew-wa-out:after { font-size: .75rem; letter-spacing: .02em; color: #191b18b8; }
+.ew-body .ew-wa-float { font-size: 1rem; letter-spacing: 0; text-transform: none; }
+.ew-body .ew-day-note { font-size: 1.0625rem; color: rgba(244,245,241,.86); }
+.ew-body .ew-day-frame figcaption { opacity: .7; }
+.ew-item-name { font-size: clamp(1.3rem, 2vw, 1.7rem); }
+.ew-quote-line:not(.ew-quote-total) dd { font-size: 1rem; }
+.ew-quote-total dt { letter-spacing: 0; text-transform: none; font-size: 1.0625rem; }
+.ew-body .ew-farm-crops .ew-display { font-size: clamp(1.2rem, 1.7vw, 1.45rem); }
+@media (min-width: 960px) {
+  :is(.ew-walk-head, .ew-logbook-head, .ew-stay-head) { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+@media (max-width: 640px) { .ew-body .ew-cmp-facts dt { min-height: 0; letter-spacing: 0; } }
+
+.ew-body .ew-cmp-head { max-width: 70rem; }
+@media (max-width: 479px) { .ew-body .ew-wa-bar i { font-size: .75rem; letter-spacing: 0; } }
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  /* Clear the fixed header, which used to cover the section label while pinned. */
+  .ew-body .ew-day.is-pinned .ew-day-pin { padding-top: 92px; }
+  .ew-body .ew-day.is-pinned .ew-day-img { height: clamp(200px, calc(100svh - 480px), 560px); }
+}

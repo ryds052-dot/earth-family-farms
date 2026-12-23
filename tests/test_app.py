@@ -68,7 +68,9 @@ class SiteRouteTests(unittest.TestCase):
 
     def test_secondary_page_stylesheets_resolve(self):
         html = self.client.get("/invest").get_data(as_text=True)
-        for href in re.findall(r'href="(/static/css/[^"]+)"', html):
+        hrefs = re.findall(r'href="(/static/[^"]+\.css[^"]*)"', html)
+        self.assertTrue(hrefs)
+        for href in hrefs:
             with self.subTest(href=href):
                 self.assertNotIn("%3F", href)
                 self.assertEqual(self.client.get(href.split("?")[0]).status_code, 200)
